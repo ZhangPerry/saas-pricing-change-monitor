@@ -1,14 +1,19 @@
 {
-  "actorSpecification": 1,
-  "fields": {
-    "dataset": {
+  "actorOutputSchemaVersion": 1,
+  "title": "SaaS Pricing & Tier Change Monitor Output",
+  "description": "Structured pricing tiers, billing cycles, snapshot hashes, and optional price/tier change diffs stored in the default dataset plus run summary.",
+  "type": "object",
+  "properties": {
+    "results": {
       "type": "string",
       "title": "Structured SaaS Pricing & Diff Dataset",
+      "description": "Dataset items containing extracted public SaaS pricing tiers, min/max monthly USD, free tier flag, and change diffs.",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     },
     "summary": {
       "type": "string",
-      "title": "Run Summary JSON",
+      "title": "Run Summary",
+      "description": "Run statistics, parsed page counts, detected changes count, and webhook status in default key-value store.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
     }
   }

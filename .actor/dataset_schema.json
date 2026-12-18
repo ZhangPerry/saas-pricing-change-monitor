@@ -1,6 +1,21 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string" },
+      "url": { "type": "string" },
+      "status": { "type": "string" },
+      "currency": { "type": "string" },
+      "tierCount": { "type": "integer" },
+      "minPaidMonthlyUsd": { "type": ["number", "null"] },
+      "maxPaidMonthlyUsd": { "type": ["number", "null"] },
+      "hasFreeTier": { "type": "boolean" },
+      "changesCount": { "type": "integer" },
+      "capturedAtUtc": { "type": "string" }
+    }
+  },
   "views": {
     "overview": {
       "title": "Pricing Tiers Overview",
