@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "saas-pricing-change-monitor",
+  "title": "SaaS Pricing & Tier Change Monitor (Structured JSON + Diff Alerts)",
+  "description": "Monitors public SaaS /pricing pages, extracts structured plan tiers (monthly/annual price, free tier, limits, CTAs), detects price or tier changes against a baseline snapshot, and optionally pushes webhook alerts to n8n, Slack, or Discord. Respects robots.txt; zero PII.",
+  "version": "1.0.0",
+  "buildTag": "latest",
+  "usesStandbyMode": false,
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": "../"
+}

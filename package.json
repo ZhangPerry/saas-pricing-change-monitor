@@ -1,0 +1,18 @@
+{
+  "name": "saas-pricing-change-monitor",
+  "version": "1.0.0",
+  "description": "Apify PAY_PER_EVENT Actor that extracts structured tiers from public SaaS /pricing pages and detects pricing or plan changes with webhook alerts.",
+  "type": "module",
+  "license": "MIT",
+  "author": "PerryZ Studio",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node test/verify.mjs",
+    "live-test-10": "node test/live_10_sites.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6",
+    "cheerio": "^1.0.0"
+  }
+}

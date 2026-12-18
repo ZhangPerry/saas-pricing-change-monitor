@@ -1,0 +1,27 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Pricing Tiers Overview",
+      "transformation": {
+        "fields": ["domain", "url", "status", "currency", "tierCount", "minPaidMonthlyUsd", "maxPaidMonthlyUsd", "hasFreeTier", "changesCount", "capturedAtUtc"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "url": { "label": "Pricing URL", "format": "link" },
+          "status": { "label": "Status", "format": "text" },
+          "currency": { "label": "Currency", "format": "text" },
+          "tierCount": { "label": "Tiers", "format": "number" },
+          "minPaidMonthlyUsd": { "label": "Min Paid ($/mo)", "format": "number" },
+          "maxPaidMonthlyUsd": { "label": "Max Paid ($/mo)", "format": "number" },
+          "hasFreeTier": { "label": "Free Tier", "format": "boolean" },
+          "changesCount": { "label": "Changes", "format": "number" },
+          "capturedAtUtc": { "label": "Captured (UTC)", "format": "date" }
+        }
+      }
+    }
+  }
+}

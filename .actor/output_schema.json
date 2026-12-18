@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "dataset": {
+      "type": "string",
+      "title": "Structured SaaS Pricing & Diff Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run Summary JSON",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "actor-start": {
+    "eventTitle": "Actor Run Start",
+    "eventDescription": "One-time initialization charge when a pricing monitoring run starts.",
+    "eventPriceUsd": 0.005
+  },
+  "pricing-page-parsed": {
+    "eventTitle": "Pricing Page Parsed",
+    "eventDescription": "Charged per public SaaS pricing page successfully fetched and parsed into structured pricing tiers. Blocked, robots-disallowed, or failed URLs are never charged.",
+    "eventPriceUsd": 0.02
+  },
+  "diff-alert-generated": {
+    "eventTitle": "Pricing Diff Alert Generated",
+    "eventDescription": "Charged once per domain when baseline snapshot comparison is enabled and a structured tier/price diff report is generated.",
+    "eventPriceUsd": 0.01
+  }
+}

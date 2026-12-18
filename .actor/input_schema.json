@@ -1,0 +1,51 @@
+{
+  "title": "SaaS Pricing & Tier Change Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Public SaaS Pricing Page URLs",
+      "type": "array",
+      "description": "List of public SaaS /pricing URLs to monitor (must be http/https public pages with no login required).",
+      "editor": "stringList",
+      "default": [
+        "https://vercel.com/pricing",
+        "https://supabase.com/pricing",
+        "https://linear.app/pricing"
+      ],
+      "prefill": [
+        "https://vercel.com/pricing",
+        "https://supabase.com/pricing",
+        "https://linear.app/pricing"
+      ]
+    },
+    "previousSnapshots": {
+      "title": "Previous Baseline Snapshots (Optional)",
+      "type": "array",
+      "description": "Optional array of prior run output items to diff against for detecting price increases, new tiers, or removed plans.",
+      "editor": "json",
+      "default": []
+    },
+    "webhookUrl": {
+      "title": "Change Alert Webhook URL (Optional)",
+      "type": "string",
+      "description": "Optional Slack, Discord, or n8n webhook URL notified when pricing changes are detected.",
+      "editor": "textfield"
+    },
+    "respectRobotsTxt": {
+      "title": "Respect robots.txt",
+      "type": "boolean",
+      "description": "Check each domain's robots.txt before fetching and skip disallowed paths.",
+      "default": true
+    },
+    "requestDelayMs": {
+      "title": "Polite Delay Between Requests (ms)",
+      "type": "integer",
+      "description": "Delay between sequential page fetches to stay polite and avoid rate limits.",
+      "default": 400,
+      "minimum": 100,
+      "maximum": 5000
+    }
+  },
+  "required": ["urls"]
+}
