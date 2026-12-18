@@ -133,39 +133,53 @@ function extractDomTiers($) {
     });
   });
 
-  // Strategy B (fallback for usage-based or table-driven pricing pages like Stripe / Fly / PostHog)
-  if (tiers.length === 0) {
+  // Strategy B (fallback/supplement when fewer than 2 tiers or no paid tier detected, e.g. Vercel / Render / PostHog / Stripe / Fly)
+  const hasPaidTier = tiers.some((t) => typeof t.priceMonthly === "number" && t.priceMonthly > 0);
+  if (tiers.length < 2 || !hasPaidTier) {
     const bodyText = cleanText($("main").text() || $("body").text());
     const priceTokens = [...bodyText.matchAll(/([$€£¥]\s*\d{1,4}(?:,\d{3})*(?:\.\d{1,4})?(?:\s*\/\s*(?:mo|month|user|seat|gb|hr|hour|1k|1m|request|event))?)/gi)]
       .map((m) => cleanText(m[1]))
-      .slice(0, 8);
+      .slice(0, 12);
     const uniquePrices = Array.from(new Set(priceTokens));
-    if (uniquePrices.length > 0 || /pay as you go|usage[- ]based|free tier/i.test(bodyText)) {
-      if (/free tier|free plan|\$0\b/i.test(bodyText)) {
-        tiers.push({
-          name: "Free / Starter",
-          priceMonthly: 0,
-          priceText: "$0",
-          isFreeTier: true,
-          isCustomPricing: false,
-          ctaText: null,
-          highlightedLimits: uniquePrices.slice(0, 4),
-          source: "usage-fallback"
-        });
-      }
-      if (uniquePrices.length > 0) {
-        const firstPaid = uniquePrices.map(parsePriceAmount).find((p) => p && p.amount > 0);
-        tiers.push({
-          name: "Paid / Usage-Based",
-          priceMonthly: firstPaid ? firstPaid.amount : null,
-          priceText: uniquePrices[0],
-          isFreeTier: false,
-          isCustomPricing: !firstPaid,
-          ctaText: null,
-          highlightedLimits: uniquePrices.slice(0, 6),
-          source: "usage-fallback"
-        });
-      }
+    const parsedTokens = uniquePrices
+      .map((tok) => ({ tok, parsed: parsePriceAmount(tok) }))
+      .filter((x) => x.parsed);
+    const firstPaid = parsedTokens.find((x) => x.parsed.amount > 0);
+
+    if (tiers.length === 0 && (/free tier|free plan|\$0\b/i.test(bodyText) || parsedTokens.some((x) => x.parsed.amount === 0))) {
+      tiers.push({
+        name: "Free / Starter",
+        priceMonthly: 0,
+        priceText: "$0",
+        isFreeTier: true,
+        isCustomPricing: false,
+        ctaText: null,
+        highlightedLimits: uniquePrices.slice(0, 4),
+        source: "usage-fallback"
+      });
+    }
+    if (!hasPaidTier && firstPaid) {
+      tiers.push({
+        name: "Paid / Usage-Based",
+        priceMonthly: firstPaid.parsed.amount,
+        priceText: firstPaid.tok,
+        isFreeTier: false,
+        isCustomPricing: false,
+        ctaText: null,
+        highlightedLimits: uniquePrices.filter((t) => t !== "$0" && !/^\$0\b/.test(t)).slice(0, 6),
+        source: "usage-fallback"
+      });
+    } else if (!hasPaidTier && tiers.length < 2 && /\b(usage[- ]based|pay[- ]as[- ]you[- ]go|custom pricing|contact sales|enterprise)\b/i.test(bodyText)) {
+      tiers.push({
+        name: "Paid / Enterprise",
+        priceMonthly: null,
+        priceText: "Usage / Custom",
+        isFreeTier: false,
+        isCustomPricing: true,
+        ctaText: null,
+        highlightedLimits: uniquePrices.slice(0, 4),
+        source: "usage-fallback"
+      });
     }
   }
 
@@ -180,7 +194,13 @@ export function parsePricingHtml(url, html) {
 
   const jsonLdTiers = extractJsonLdTiers($);
   const domTiers = extractDomTiers($);
-  const tiers = domTiers.length >= jsonLdTiers.length ? domTiers : jsonLdTiers;
+  // Prefer richer dom-card/fallback extraction whenever JSON-LD has fewer than 2 tiers or fewer tiers than DOM;
+  // merge a JSON-LD Free tier if DOM/fallback only detected a Paid/Enterprise stub (e.g. JS-heavy pages like render.com).
+  let tiers = (jsonLdTiers.length >= 2 && jsonLdTiers.length > domTiers.length) ? jsonLdTiers : (domTiers.length > 0 ? domTiers : jsonLdTiers);
+  if (tiers === domTiers && !tiers.some((t) => t.isFreeTier) && jsonLdTiers.some((t) => t.isFreeTier)) {
+    const ldFree = jsonLdTiers.find((t) => t.isFreeTier);
+    tiers = [{ ...ldFree, name: "Free", priceText: "$0" }, ...tiers];
+  }
 
   const billingCycles = [];
   if (/\b(monthly|per month|\/mo)\b/i.test(fullText)) billingCycles.push("monthly");

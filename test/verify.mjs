@@ -50,4 +50,18 @@ assert.ok(changes.some((c) => c.type === "price_increase" && c.tier === "Pro" &&
 assert.ok(changes.some((c) => c.type === "tier_added" && c.tier === "Scale"));
 assert.ok(changes.some((c) => c.type === "tier_removed" && c.tier === "Enterprise"));
 console.log("TEST 4 PASS: Diff engine caught price_increase (+34.5%), tier_added, tier_removed");
-console.log("ALL 4/4 SAAS PRICING MONITOR UNIT TESTS PASS");
+
+// Test 5 (Regression guard for v0.0.3): usage-fallback priceText MUST match priceMonthly (never "$0/mo" for $20)
+// and single-tier JSON-LD stub MUST yield to richer DOM/fallback extraction
+const vercelStyleHtml = `<!doctype html><html><head><title>Cloud Pricing</title>
+  <script type="application/ld+json">{"@type":"Product","name":"Cloud","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head><body><main>
+  <p>Start free at $0/mo. Upgrade to team compute starting at $20/mo with usage-based bandwidth.</p>
+</main></body></html>`;
+const regParsed = parsePricingHtml("https://cloud.example.com/pricing", vercelStyleHtml);
+assert.ok(regParsed.tierCount >= 2, `Expected >=2 tiers overriding 1-tier JSON-LD, got ${regParsed.tierCount}`);
+const paidTier = regParsed.tiers.find((t) => t.priceMonthly === 20);
+assert.ok(paidTier, "Expected paid tier with priceMonthly=20");
+assert.ok(paidTier.priceText.includes("20") && !paidTier.priceText.startsWith("$0"), `priceText mismatch: ${paidTier.priceText}`);
+console.log("TEST 5 PASS: Regression guard verified priceText aligns with priceMonthly & 1-tier JSON-LD fallback");
+console.log("ALL 5/5 SAAS PRICING MONITOR UNIT TESTS PASS");
